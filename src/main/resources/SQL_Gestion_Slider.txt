@@ -1,0 +1,21 @@
+-- SQL para registrar la opción de menú "Gestión Slider" y asignarla a perfiles
+-- Ajusta nombres de tablas/columnas si difieren en tu esquema
+
+-- 1) Crear opción de menú
+INSERT INTO opciones (nombre, ruta, icono)
+VALUES ('Gestión Slider', '/admin/slider', 'images');
+
+-- 2) Asignar al perfil ADMIN (cambia el id según tu BD)
+-- Si tu relación es perfil_opciones(perfil_id, opcion_id)
+INSERT INTO perfil_opciones (perfil_id, opcion_id)
+SELECT 1 AS perfil_id, o.id
+FROM opciones o
+WHERE o.ruta = '/admin/slider'
+ON DUPLICATE KEY UPDATE opcion_id = opcion_id;
+
+-- 3) (Opcional) Orden del menú si existe columna `orden`
+-- UPDATE opciones SET orden = 99 WHERE ruta = '/admin/slider';
+
+-- 4) (Opcional) Quitar/reescribir si ya existe una opción con esa ruta
+-- DELETE FROM opciones WHERE ruta = '/admin/slider';
+-- INSERT INTO opciones (...);

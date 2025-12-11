@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Acceso</title>
+    <!-- Favicon con logo de Candy Cakes -->
+    <link rel="icon" type="image/png" th:href="@{${site.logoPath}}" />
+    <link rel="shortcut icon" type="image/png" th:href="@{${site.logoPath}}" />
+    <link rel="apple-touch-icon" th:href="@{${site.logoPath}}" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .card-stat {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .card-stat:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .bg-soft-pink { background-color: #FFDEDE; } /* rosado solicitado */
+        .gradient-card { background: linear-gradient(135deg, #ffffff, #ffe6ea); }
+        .mini-badge { font-size: .75rem; padding: .25rem .5rem; border-radius: .5rem; }
+    </style>
+    <link th:href="@{/css/main.css}" rel="stylesheet">
+    <!-- Vue.js 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body>
+
+<div class="d-flex">
+    <!-- Reemplazamos el sidebar estático con el fragmento dinámico -->
+    <div th:replace="~{sidebar :: sidebar(activeUri='/dashboard')}"></div>
+
+    <div id="main-content" class="main-content w-100 bg-soft-pink min-vh-100">
+        <header class="p-3 mb-4 border-bottom bg-white shadow-sm">
+            <div class="d-flex align-items-center">
+                <button id="open-sidebar" class="btn btn-light d-md-none me-3 p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-list" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/></svg>
+                </button>
+                <h1 class="h4 mb-0 fw-bold text-gray-800">Dashboard</h1>
+            </div>
+        </header>
+
+        <main class="container-fluid p-4" id="app">
+            <div class="row g-4">
+                <!-- Total de Usuarios -->
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="card card-stat h-100 border-0 shadow-sm gradient-card" @mouseenter="animateCard($event)" @mouseleave="resetCard($event)">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0 bg-primary text-white rounded-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                    <i class="fas fa-users fa-lg"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <p class="text-muted mb-1">Total de Usuarios</p>
+                                    <h4 class="mb-0 fw-bold">{{ stats.totalUsuarios }}</h4>
+                                </div>
+                            </div>
+                            <a th:href="@{/usuarios/listar}" class="stretched-link"></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total de Categorías -->
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="card card-stat h-100 border-0 shadow-sm gradient-card" @mouseenter="animateCard($event)" @mouseleave="resetCard($event)">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0 bg-info text-white rounded-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                    <i class="fas fa-tags fa-lg"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <p class="text-muted mb-1">Total de Categorías</p>
+                                    <h4 class="mb-0 fw-bold">{{ stats.totalCategorias }}</h4>
+                                </div>
+                            </div>
+                            <a th:href="@{/categorias/listar}" class="stretched-link"></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total de Productos -->
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="card card-stat h-100 border-0 shadow-sm gradient-card" @mouseenter="animateCard($event)" @mouseleave="resetCard($event)">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0 bg-warning text-white rounded-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                    <i class="fas fa-boxes fa-lg"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <p class="text-muted mb-1">Total de Productos</p>
+                                    <h4 class="mb-0 fw-bold">{{ stats.totalProductos }}</h4>
+                                </div>
+                            </div>
+                            <a th:href="@{/productos/listar}" class="stretched-link"></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total de Ventas -->
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="card card-stat h-100 border-0 shadow-sm gradient-card" @mouseenter="animateCard($event)" @mouseleave="resetCard($event)">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0 bg-danger text-white rounded-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                    <i class="fas fa-shopping-basket fa-lg"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <p class="text-muted mb-1">Total de Ventas</p>
+                                    <h4 class="mb-0 fw-bold">{{ stats.totalVentas }}</h4>
+                                </div>
+                            </div>
+                            <a th:href="@{/ventas/listar}" class="stretched-link"></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ventas del Día -->
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="card card-stat h-100 border-0 shadow-sm gradient-card" @mouseenter="animateCard($event)" @mouseleave="resetCard($event)">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0 bg-success text-white rounded-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                    <i class="fas fa-calendar-day fa-lg"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <p class="text-muted mb-1">Ventas de Hoy</p>
+                                    <h4 class="mb-0 fw-bold">{{ stats.ventasDelDiaCount }}</h4>
+                                    <span class="mini-badge bg-success bg-opacity-10 text-success">en curso</span>
+                                </div>
+                            </div>
+                            <a th:href="@{/ventas/listar}" class="stretched-link"></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ingresos Totales -->
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="card card-stat h-100 border-0 shadow-sm gradient-card" @mouseenter="animateCard($event)" @mouseleave="resetCard($event)">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0 bg-dark text-white rounded-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                    <i class="fas fa-dollar-sign fa-lg"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <p class="text-muted mb-1">Ingresos Totales</p>
+                                    <h4 class="mb-0 fw-bold">S/ {{ formatCurrency(stats.totalIngresos) }}</h4>
+                                </div>
+                            </div>
+                            <a th:href="@{/ventas/listar}" class="stretched-link"></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado de Ventas (progreso) -->
+                <div class="col-12 col-xl-6">
+                    <div class="card h-100 border-0 shadow-sm gradient-card">
+                        <div class="card-body">
+                            <h5 class="fw-bold mb-3">Estado de Ventas</h5>
+                            <div class="mb-2 small text-muted">
+                                Pendientes 
+                                <span class="badge bg-warning text-dark ms-2">{{ stats.ventasPendientes }}</span>
+                            </div>
+                            <div class="progress mb-3" style="height: 10px;">
+                                <div class="progress-bar bg-warning" role="progressbar"
+                                     :style="{ width: porcentajePendientes + '%' }"
+                                     :aria-valuenow="stats.ventasPendientes" 
+                                     aria-valuemin="0" 
+                                     :aria-valuemax="stats.totalVentas">
+                                </div>
+                            </div>
+                            <div class="mb-2 small text-muted">
+                                Confirmadas 
+                                <span class="badge bg-info text-white ms-2">{{ stats.ventasConfirmadas }}</span>
+                            </div>
+                            <div class="progress mb-3" style="height: 10px;">
+                                <div class="progress-bar bg-info" role="progressbar"
+                                     :style="{ width: porcentajeConfirmadas + '%' }">
+                                </div>
+                            </div>
+                            <div class="mb-2 small text-muted">
+                                Entregadas 
+                                <span class="badge bg-success ms-2">{{ stats.ventasEntregadas }}</span>
+                            </div>
+                            <div class="progress" style="height: 10px;">
+                                <div class="progress-bar bg-success" role="progressbar"
+                                     :style="{ width: porcentajeEntregadas + '%' }">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bienvenida -->
+                <div class="col-12 col-xl-6">
+                    <div class="card shadow-sm h-100 border-0 gradient-card">
+                        <div class="card-body p-4 p-md-5 d-flex align-items-center">
+                            <div class="w-100 text-center">
+                                <i class="fas fa-rocket fa-3x text-primary mb-3" :class="{ 'fa-spin': isLoading }"></i>
+                                <h2 class="card-title h4 fw-bold">¡Bienvenido de nuevo, <span th:text="${session.usuarioLogueado.nombre}"></span>!</h2>
+                                <p class="card-text text-muted">Usa el menú de la izquierda o las tarjetas de acceso rápido para navegar por el sistema.</p>
+                                <div v-if="lastUpdate" class="mt-3">
+                                    <small class="text-muted">Última actualización: {{ lastUpdate }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.0.js"></script> <!-- Necesario para main.js -->
+<script th:src="@{/js/main.js}"></script> <!-- Script común para sidebar -->
+
+<script>
+const { createApp } = Vue;
+
+createApp({
+    data() {
+        return {
+            stats: {
+                totalUsuarios: /*[[${totalUsuarios}]]*/ 0,
+                totalCategorias: /*[[${totalCategorias}]]*/ 0,
+                totalProductos: /*[[${totalProductos}]]*/ 0,
+                totalVentas: /*[[${totalVentas}]]*/ 0,
+                ventasPendientes: /*[[${ventasPendientes}]]*/ 0,
+                ventasConfirmadas: /*[[${ventasConfirmadas}]]*/ 0,
+                ventasEntregadas: /*[[${ventasEntregadas}]]*/ 0,
+                totalIngresos: /*[[${totalIngresos}]]*/ 0.00,
+                ventasDelDiaCount: /*[[${ventasDelDiaCount}]]*/ 0
+            },
+            isLoading: false,
+            lastUpdate: null
+        }
+    },
+    computed: {
+        porcentajePendientes() {
+            if (this.stats.totalVentas === 0) return 0;
+            return (this.stats.ventasPendientes * 100 / this.stats.totalVentas).toFixed(1);
+        },
+        porcentajeConfirmadas() {
+            if (this.stats.totalVentas === 0) return 0;
+            return (this.stats.ventasConfirmadas * 100 / this.stats.totalVentas).toFixed(1);
+        },
+        porcentajeEntregadas() {
+            if (this.stats.totalVentas === 0) return 0;
+            return (this.stats.ventasEntregadas * 100 / this.stats.totalVentas).toFixed(1);
+        }
+    },
+    methods: {
+        formatCurrency(value) {
+            return parseFloat(value).toFixed(2);
+        },
+        animateCard(event) {
+            event.currentTarget.style.transform = 'translateY(-5px) scale(1.02)';
+            event.currentTarget.style.transition = 'all 0.3s ease';
+        },
+        resetCard(event) {
+            event.currentTarget.style.transform = 'translateY(0) scale(1)';
+        },
+        updateTime() {
+            const now = new Date();
+            this.lastUpdate = now.toLocaleTimeString('es-ES');
+        },
+        async refreshStats() {
+            this.isLoading = true;
+            try {
+                // Aquí podrías hacer una llamada AJAX para actualizar las estadísticas
+                // Por ahora solo actualizamos la hora
+                this.updateTime();
+            } catch (error) {
+                console.error('Error al actualizar estadísticas:', error);
+            } finally {
+                this.isLoading = false;
+            }
+        }
+    },
+    mounted() {
+        this.updateTime();
+        // Actualizar cada 30 segundos (opcional)
+        // setInterval(() => this.refreshStats(), 30000);
+    }
+}).mount('#app');
+</script>
+
+</body>
+</html>
+

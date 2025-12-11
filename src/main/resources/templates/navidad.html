@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAVIDAD CON CANDY CAKES</title>
+    <!-- Favicon con logo de Candy Cakes -->
+    <link rel="icon" type="image/png" th:href="@{${site.logoPath}}" />
+    <link rel="shortcut icon" type="image/png" th:href="@{${site.logoPath}}" />
+    <link rel="apple-touch-icon" th:href="@{${site.logoPath}}" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #0a1633 0%, #1a2845 50%, #0d1b2a 100%);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            position: relative;
+            opacity: 1;
+            transition: opacity 0.8s ease-out;
+        }
+
+        body.fade-out {
+            opacity: 0;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        .message {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-family: 'Georgia', serif;
+            font-size: 36px;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+            white-space: nowrap;
+        }
+
+        .message span {
+            display: inline-block;
+            opacity: 0;
+            animation: letterAppear 0.5s ease-out forwards;
+        }
+
+        @keyframes letterAppear {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) rotateY(90deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) rotateY(0deg);
+            }
+        }
+
+        .star {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% {
+                opacity: 0.4;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.3);
+            }
+        }
+
+        .moon {
+            position: absolute;
+            top: 80px;
+            right: 100px;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fefcd7 0%, #f4e5b1 100%);
+            box-shadow: 0 0 60px rgba(254, 252, 215, 0.6);
+            animation: moonGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes moonGlow {
+            0%, 100% {
+                box-shadow: 0 0 60px rgba(254, 252, 215, 0.6);
+            }
+            50% {
+                box-shadow: 0 0 80px rgba(254, 252, 215, 0.8);
+            }
+        }
+
+        .snowflake {
+            position: absolute;
+            color: white;
+            font-size: 18px;
+            animation: fall linear infinite;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="moon"></div>
+    <canvas id="santaCanvas"></canvas>
+    <div class="message" id="animatedMessage"></div>
+
+    <script>
+        const canvas = document.getElementById('santaCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let progress = 0;
+        const startTime = Date.now();
+        const animationDuration = 8000;
+
+        // Posición del trineo
+        let sleighX = -400;
+        let sleighY = canvas.height / 2 - 50;
+        let bobbing = 0;
+
+        function drawReindeer(x, y, scale, legPhase) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            // Cuerpo
+            ctx.fillStyle = '#8B4513';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 25, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cabeza (ahora mirando a la derecha)
+            ctx.beginPath();
+            ctx.ellipse(20, -8, 12, 10, 20 * Math.PI / 180, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Hocico
+            ctx.fillStyle = '#654321';
+            ctx.beginPath();
+            ctx.ellipse(28, -5, 6, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Nariz (roja para Rudolph en el primero)
+            ctx.fillStyle = x < 100 ? '#ff0000' : '#000';
+            ctx.beginPath();
+            ctx.arc(32, -5, 3, 0, Math.PI * 2);
+            ctx.fill();
+            if (x < 100) {
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#ff0000';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            // Ojo
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(24, -12, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cuernos
+            ctx.strokeStyle = '#654321';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+
+            // Cuerno izquierdo
+            ctx.beginPath();
+            ctx.moveTo(18, -15);
+            ctx.lineTo(15, -25);
+            ctx.moveTo(15, -25);
+            ctx.lineTo(13, -22);
+            ctx.moveTo(15, -25);
+            ctx.lineTo(17, -22);
+            ctx.stroke();
+
+            // Cuerno derecho
+            ctx.beginPath();
+            ctx.moveTo(22, -16);
+            ctx.lineTo(20, -26);
+            ctx.moveTo(20, -26);
+            ctx.lineTo(18, -23);
+            ctx.moveTo(20, -26);
+            ctx.lineTo(22, -23);
+            ctx.stroke();
+
+            // Patas (con movimiento)
+            ctx.strokeStyle = '#8B4513';
+            ctx.lineWidth = 3;
+
+            // Pata delantera izquierda
+            const frontLeftY = Math.sin(legPhase) * 8;
+            ctx.beginPath();
+            ctx.moveTo(10, 10);
+            ctx.lineTo(10, 20 + frontLeftY);
+            ctx.stroke();
+
+            // Pata delantera derecha
+            const frontRightY = Math.sin(legPhase + Math.PI) * 8;
+            ctx.beginPath();
+            ctx.moveTo(15, 10);
+            ctx.lineTo(15, 20 + frontRightY);
+            ctx.stroke();
+
+            // Pata trasera izquierda
+            const backLeftY = Math.sin(legPhase + Math.PI) * 8;
+            ctx.beginPath();
+            ctx.moveTo(-10, 10);
+            ctx.lineTo(-10, 20 + backLeftY);
+            ctx.stroke();
+
+            // Pata trasera derecha
+            const backRightY = Math.sin(legPhase) * 8;
+            ctx.beginPath();
+            ctx.moveTo(-15, 10);
+            ctx.lineTo(-15, 20 + backRightY);
+            ctx.stroke();
+
+            // Cola
+            ctx.strokeStyle = '#654321';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-25, 0);
+            ctx.quadraticCurveTo(-32, -5, -30, -10);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawSleigh(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Trineo base
+            ctx.fillStyle = '#8B0000';
+            ctx.strokeStyle = '#FFD700';
+            ctx.lineWidth = 3;
+
+            // Parte inferior del trineo
+            ctx.beginPath();
+            ctx.moveTo(-60, 20);
+            ctx.quadraticCurveTo(-70, 25, -65, 30);
+            ctx.lineTo(60, 30);
+            ctx.quadraticCurveTo(65, 25, 55, 20);
+            ctx.lineTo(50, 0);
+            ctx.lineTo(-55, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Patines
+            ctx.strokeStyle = '#C0C0C0';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+
+            ctx.beginPath();
+            ctx.moveTo(-70, 35);
+            ctx.quadraticCurveTo(-80, 35, -75, 32);
+            ctx.lineTo(65, 32);
+            ctx.quadraticCurveTo(72, 32, 70, 35);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(-70, 40);
+            ctx.quadraticCurveTo(-80, 40, -75, 37);
+            ctx.lineTo(65, 37);
+            ctx.quadraticCurveTo(72, 37, 70, 40);
+            ctx.stroke();
+
+            // Decoración dorada
+            ctx.fillStyle = '#FFD700';
+            for (let i = -50; i < 50; i += 20) {
+                ctx.beginPath();
+                ctx.arc(i, 15, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Saco de regalos
+            ctx.fillStyle = '#8B4513';
+            ctx.beginPath();
+            ctx.ellipse(-20, -15, 20, 25, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#654321';
+            ctx.beginPath();
+            ctx.arc(-20, -30, 8, 0, Math.PI);
+            ctx.fill();
+
+            // Regalos visibles
+            const gifts = [
+                { x: 10, y: -10, color: '#ff0000', size: 15 },
+                { x: 30, y: -8, color: '#00ff00', size: 12 },
+                { x: 20, y: -20, color: '#0000ff', size: 10 }
+            ];
+
+            gifts.forEach(gift => {
+                ctx.fillStyle = gift.color;
+                ctx.fillRect(gift.x - gift.size/2, gift.y - gift.size/2, gift.size, gift.size);
+                
+                ctx.strokeStyle = '#FFD700';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(gift.x, gift.y - gift.size/2);
+                ctx.lineTo(gift.x, gift.y + gift.size/2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(gift.x - gift.size/2, gift.y);
+                ctx.lineTo(gift.x + gift.size/2, gift.y);
+                ctx.stroke();
+            });
+
+            ctx.restore();
+        }
+
+        function drawSanta(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Cuerpo (traje rojo)
+            ctx.fillStyle = '#DC143C';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 25, 30, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cinturón
+            ctx.fillStyle = '#000';
+            ctx.fillRect(-25, 5, 50, 8);
+            ctx.fillStyle = '#FFD700';
+            ctx.fillRect(-8, 3, 16, 12);
+
+            // Cabeza
+            ctx.fillStyle = '#FFDAB9';
+            ctx.beginPath();
+            ctx.arc(0, -25, 18, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Gorro
+            ctx.fillStyle = '#DC143C';
+            ctx.beginPath();
+            ctx.moveTo(-18, -25);
+            ctx.lineTo(-12, -45);
+            ctx.lineTo(12, -45);
+            ctx.lineTo(18, -25);
+            ctx.closePath();
+            ctx.fill();
+
+            // Borde del gorro
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(-20, -27, 40, 6);
+
+            // Pompón
+            ctx.beginPath();
+            ctx.arc(0, -48, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Barba
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.ellipse(0, -15, 15, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Bigote
+            ctx.beginPath();
+            ctx.ellipse(-8, -20, 8, 5, -20 * Math.PI / 180, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(8, -20, 8, 5, 20 * Math.PI / 180, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Nariz
+            ctx.fillStyle = '#FF6347';
+            ctx.beginPath();
+            ctx.arc(0, -22, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ojos
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(-6, -28, 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(6, -28, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Brazos
+            ctx.strokeStyle = '#DC143C';
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+
+            // Brazo izquierdo (sosteniendo riendas)
+            ctx.beginPath();
+            ctx.moveTo(-25, -5);
+            ctx.lineTo(-45, -15);
+            ctx.stroke();
+
+            // Brazo derecho
+            ctx.beginPath();
+            ctx.moveTo(25, -5);
+            ctx.lineTo(40, 5);
+            ctx.stroke();
+
+            // Manoplas
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(-45, -15, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(40, 5, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function animate() {
+            const elapsed = Date.now() - startTime;
+            progress = Math.min(elapsed / animationDuration, 1);
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Movimiento del trineo
+            sleighX = -400 + (progress * (canvas.width + 800));
+            bobbing = Math.sin(elapsed / 200) * 10;
+
+            const legPhase = elapsed / 150;
+
+            // Dibujar riendas
+            if (sleighX > -350) {
+                ctx.strokeStyle = '#8B4513';
+                ctx.lineWidth = 2;
+                
+                for (let i = 0; i < 3; i++) {
+                    const reindeerX = sleighX - 120 - (i * 60);
+                    const reindeerY = sleighY + bobbing - 10 + Math.sin(elapsed / 300 + i) * 5;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(sleighX - 50, sleighY + bobbing);
+                    ctx.quadraticCurveTo(
+                        reindeerX + 30, reindeerY - 20,
+                        reindeerX + 10, reindeerY - 5
+                    );
+                    ctx.stroke();
+                }
+            }
+
+            // Dibujar renos
+            for (let i = 0; i < 3; i++) {
+                const reindeerX = sleighX - 120 - (i * 60);
+                const reindeerY = sleighY + bobbing - 10 + Math.sin(elapsed / 300 + i) * 5;
+                
+                if (reindeerX > -100) {
+                    drawReindeer(reindeerX, reindeerY, 1, legPhase + i * 0.5);
+                }
+            }
+
+            // Dibujar trineo
+            if (sleighX > -300) {
+                drawSleigh(sleighX, sleighY + bobbing);
+            }
+
+            // Dibujar Santa
+            if (sleighX > -280) {
+                drawSanta(sleighX - 10, sleighY + bobbing - 20);
+            }
+
+            // Estelas brillantes
+            if (sleighX > 0 && Math.random() > 0.7) {
+                ctx.fillStyle = `rgba(255, 215, 0, ${0.3 + Math.random() * 0.4})`;
+                ctx.beginPath();
+                ctx.arc(
+                    sleighX - 40 + Math.random() * 40,
+                    sleighY + bobbing + Math.random() * 20 - 10,
+                    2 + Math.random() * 3,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.fill();
+            }
+
+            if (progress < 1 || sleighX < canvas.width + 100) {
+                requestAnimationFrame(animate);
+            }
+        }
+
+        // Crear estrellas
+        function createStars() {
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 70 + '%';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                star.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
+                document.body.appendChild(star);
+            }
+        }
+
+        // Crear copos de nieve
+        function createSnowflake() {
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('snowflake');
+            snowflake.textContent = '❄';
+            snowflake.style.left = Math.random() * 100 + '%';
+            snowflake.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            snowflake.style.fontSize = (Math.random() * 8 + 12) + 'px';
+            document.body.appendChild(snowflake);
+
+            setTimeout(() => snowflake.remove(), 7000);
+        }
+
+        createStars();
+        setInterval(createSnowflake, 200);
+        animate();
+
+        // Animación de letras para el mensaje
+        function animateMessage() {
+            const message = document.getElementById('animatedMessage');
+            const text = 'Feliz Navidad te desea Candy Cakes';
+            const totalTime = 3000; // 3 segundos en total
+            const startDelay = 300; // Empezar después de 0.3 segundos
+
+            setTimeout(() => {
+                message.innerHTML = '';
+                for (let i = 0; i < text.length; i++) {
+                    const span = document.createElement('span');
+                    span.textContent = text[i] === ' ' ? '\u00A0' : text[i]; // Usar non-breaking space
+                    // Distribuir las letras en 3 segundos
+                    span.style.animationDelay = `${(i / text.length) * (totalTime / 1000)}s`;
+                    message.appendChild(span);
+                }
+            }, startDelay);
+        }
+
+        animateMessage();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Redirigir a principal.html después de 5 segundos con transición suave
+        setTimeout(() => {
+            // Agregar clase fade-out para transición suave
+            document.body.classList.add('fade-out');
+            
+            // Esperar a que termine la animación de fade-out antes de redirigir
+            setTimeout(() => {
+                window.location.href = '/principal';
+            }, 800); // 800ms para la transición
+        }, 5000);
+    </script>
+</body>
+</html>
+

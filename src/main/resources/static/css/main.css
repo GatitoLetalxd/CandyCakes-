@@ -1,0 +1,182 @@
+/*
+ * Hoja de estilos principal para la aplicación Acceso.
+ * Archivo: src/main/resources/static/css/main.css
+ */
+
+body {
+    background-color: #FFDEDE; /* rosado pastel más fuerte solicitado */
+    font-family: 'Inter', sans-serif;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    padding: 48px 0 0;
+    box-shadow: inset -1px 0 0 rgba(0, 0, 0, .05);
+    transition: transform .3s ease-in-out;
+    width: 250px;
+    background: #ffffff; /* limpio sobre fondo pastel */
+}
+
+@media (max-width: 767.98px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+    .sidebar.active {
+        transform: translateX(0);
+    }
+    .sidebar-overlay.active {
+        display: block;
+    }
+}
+
+.sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0,0,0,0.3);
+    z-index: 99;
+    display: none;
+    cursor: pointer;
+}
+
+.main-content {
+    transition: margin-left .3s ease-in-out;
+}
+
+@media (min-width: 768px) {
+    .main-content {
+        margin-left: 250px;
+    }
+}
+
+.card {
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+    border: none;
+    background: #ffffff; /* tarjetas en blanco, sin degradado */
+}
+
+.toast-container {
+    z-index: 1080;
+}
+
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 255, 255, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+/* Paleta de botones pastel */
+.btn-primary { background-color: #a5c8ff; border-color: #a5c8ff; color: #1b3a57; }
+.btn-primary:hover { background-color: #93baff; border-color: #93baff; }
+
+.btn-success { background-color: #b8e0d2; border-color: #b8e0d2; color: #1b4d3e; }
+.btn-success:hover { background-color: #a9d8c9; border-color: #a9d8c9; }
+
+.btn-warning { background-color: #ffe3a3; border-color: #ffe3a3; color: #6a4a00; }
+.btn-warning:hover { background-color: #ffd97a; border-color: #ffd97a; }
+
+.btn-danger { background-color: #ffb3b8; border-color: #ffb3b8; color: #7a1f2b; }
+.btn-danger:hover { background-color: #ff9aa1; border-color: #ff9aa1; }
+
+.btn-info { background-color: #bfe0ff; border-color: #bfe0ff; color: #17486b; }
+.btn-info:hover { background-color: #a9d3ff; border-color: #a9d3ff; }
+
+/* Fondos pastel para tarjetas de resumen (overrides Bootstrap) */
+.bg-primary { background-color: #a5c8ff !important; color: #1b3a57 !important; }
+.bg-warning { background-color: #ffe3a3 !important; color: #6a4a00 !important; }
+.bg-success { background-color: #b8e0d2 !important; color: #1b4d3e !important; }
+.bg-info { background-color: #bfe0ff !important; color: #17486b !important; }
+
+/* Badges pastel */
+.badge.bg-warning { background-color: #ffe3a3 !important; color: #6a4a00; }
+.badge.bg-info { background-color: #bfe0ff !important; color: #17486b; }
+.badge.bg-success { background-color: #b8e0d2 !important; color: #1b4d3e; }
+.badge.bg-danger { background-color: #ffb3b8 !important; color: #7a1f2b; }
+
+/* Alerts pastel */
+.alert-warning { background-color: #fff6d6; border-color: #ffe8a6; color: #6a4a00; }
+.alert-info { background-color: #ebf5ff; border-color: #cfe7ff; color: #17486b; }
+.alert-success { background-color: #e6f6f1; border-color: #c9eae0; color: #1b4d3e; }
+.alert-danger { background-color: #ffe9eb; border-color: #ffd0d5; color: #7a1f2b; }
+
+/* Listas y tablas más suaves */
+.table-striped>tbody>tr:nth-of-type(odd)>* { --bs-table-accent-bg: #fff2f2; }
+.table-hover>tbody>tr:hover>* { --bs-table-accent-bg: #ffe7e7; }
+
+/* Outline pastel */
+.btn-outline-primary { color: #3a6fb0; border-color: #a5c8ff; }
+.btn-outline-primary:hover { background-color: #a5c8ff; color: #1b3a57; }
+
+.btn-outline-success { color: #2f6b5a; border-color: #b8e0d2; }
+.btn-outline-success:hover { background-color: #b8e0d2; color: #1b4d3e; }
+
+.btn-outline-warning { color: #6a4a00; border-color: #ffe3a3; }
+.btn-outline-warning:hover { background-color: #ffe3a3; color: #6a4a00; }
+
+.btn-outline-info { color: #1f5e86; border-color: #bfe0ff; }
+.btn-outline-info:hover { background-color: #bfe0ff; color: #17486b; }
+
+/* Cabeceras de tabla pastel */
+.table thead th { 
+    background: linear-gradient(180deg, #FFD6D6 0%, #FFCCCC 100%) !important; 
+    color: #8A6D3B !important; 
+}
+.table thead { border-color: #FFCCCC; }
+.dataTable thead th { 
+    background: linear-gradient(180deg, #FFD6D6 0%, #FFCCCC 100%) !important; 
+    color: #8A6D3B !important; 
+}
+.table thead th a { color: #8A6D3B !important; }
+.table thead th a:hover { color: #6F5228 !important; }
+
+/* Sombra negra sutil para texto de cabecera */
+.table thead th, .dataTable thead th {
+    -webkit-text-stroke: 0; /* sin borde */
+    text-shadow: 0 1px 0 rgba(0,0,0,0.22); /* sombra leve */
+}
+
+/* Sombra sutil para iconos en cabeceras (FontAwesome/Bootstrap Icons) */
+.table thead th i, .dataTable thead th i {
+    -webkit-text-stroke: 0;
+    text-shadow: 0 1px 0 rgba(0,0,0,0.28);
+}
+
+/* Enlaces de cabecera con misma sombra */
+.table thead th a, .dataTable thead th a { text-shadow: 0 1px 0 rgba(0,0,0,0.22) !important; }
+
+/* Flechas de ordenación de DataTables en negro */
+.dataTables_wrapper table.dataTable thead .sorting:before,
+.dataTables_wrapper table.dataTable thead .sorting:after,
+.dataTables_wrapper table.dataTable thead .sorting_asc:before,
+.dataTables_wrapper table.dataTable thead .sorting_asc:after,
+.dataTables_wrapper table.dataTable thead .sorting_desc:before,
+.dataTables_wrapper table.dataTable thead .sorting_desc:after {
+    opacity: 1 !important;
+    color: #000 !important;
+    border-bottom-color: #000 !important;
+    border-top-color: #000 !important;
+}
+
+/* Fondo rosado reutilizable */
+.bg-soft-pink { background-color: #FFDEDE !important; }
+
+/* Tarjetas KPI en blanco (sin degradado) */
+.gradient-card { background: #FFFFFF !important; border: none; }
+
+/* Colores de texto/icono para KPI */
+.kpi-text { color: #8A6D3B !important; }
+.kpi-icon { color: #6F5228 !important; opacity: 0.85; }

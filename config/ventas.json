@@ -1,0 +1,36 @@
+[ {
+  "id" : 35,
+  "numeroVenta" : "V35",
+  "clienteNombre" : "MONTUFAR MERMA, ROGEERO DANIEL",
+  "clienteTelefono" : "946312572",
+  "clienteEmail" : "daniel@gmail.com",
+  "direccionEntrega" : "casa",
+  "fechaVenta" : "2025-11-24T14:39:12.1649916",
+  "fechaEntrega" : null,
+  "subtotal" : 14.3999999999999995,
+  "costoEnvio" : 5,
+  "total" : 19.3999999999999995,
+  "estado" : "PENDIENTE",
+  "metodoPago" : "PENDIENTE",
+  "observaciones" : "fresas",
+  "comprobantePago" : null,
+  "detalles" : [ {
+    "id" : 39,
+    "productoId" : 15,
+    "productoNombre" : "Cheesecake de fresa",
+    "cantidad" : 1,
+    "precioUnitario" : 5.3999999999999995,
+    "subtotal" : 5.3999999999999995,
+    "opcionSeleccionada" : "4 vasitos",
+    "tipoProducto" : "cheesecake"
+  }, {
+    "id" : 40,
+    "productoId" : 3,
+    "productoNombre" : "Cheesecake de Frutos Rojos",
+    "cantidad" : 1,
+    "precioUnitario" : 9,
+    "subtotal" : 9,
+    "opcionSeleccionada" : "3/4",
+    "tipoProducto" : "cheesecake"
+  } ]
+} ]

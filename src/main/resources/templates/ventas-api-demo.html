@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo API de Ventas</title>
+    <!-- Favicon con logo de Candy Cakes -->
+    <link rel="icon" type="image/png" th:href="@{${site.logoPath}}" />
+    <link rel="shortcut icon" type="image/png" th:href="@{${site.logoPath}}" />
+    <link rel="apple-touch-icon" th:href="@{${site.logoPath}}" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div th:replace="~{sidebar :: sidebar('/ventas')}"></div>
+
+            <!-- Contenido principal -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2"><i class="fas fa-chart-line"></i> Demo API de Ventas</h1>
+                </div>
+
+                <!-- Resumen del día -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h4 id="totalVentas">0</h4>
+                                        <p class="mb-0">Total Ventas</p>
+                                    </div>
+                                    <div class="align-self-center">
+                                        <i class="fas fa-shopping-cart fa-2x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h4 id="totalIngresos">$0</h4>
+                                        <p class="mb-0">Total Ingresos</p>
+                                    </div>
+                                    <div class="align-self-center">
+                                        <i class="fas fa-dollar-sign fa-2x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-warning text-white">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h4 id="ventasPendientes">0</h4>
+                                        <p class="mb-0">Pendientes</p>
+                                    </div>
+                                    <div class="align-self-center">
+                                        <i class="fas fa-clock fa-2x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-info text-white">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h4 id="ventasConfirmadas">0</h4>
+                                        <p class="mb-0">Confirmadas</p>
+                                    </div>
+                                    <div class="align-self-center">
+                                        <i class="fas fa-check-circle fa-2x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtros -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-filter"></i> Filtros de Búsqueda</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label for="filtroEstado" class="form-label">Estado</label>
+                                <select class="form-select" id="filtroEstado">
+                                    <option value="">Todos los estados</option>
+                                    <option value="PENDIENTE">Pendiente</option>
+                                    <option value="CONFIRMADA">Confirmada</option>
+                                    <option value="EN_PREPARACION">En Preparación</option>
+                                    <option value="ENVIADA">Enviada</option>
+                                    <option value="ENTREGADA">Entregada</option>
+                                    <option value="CANCELADA">Cancelada</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="filtroCliente" class="form-label">Cliente</label>
+                                <input type="text" class="form-control" id="filtroCliente" placeholder="Nombre del cliente">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="filtroFechaInicio" class="form-label">Fecha Inicio</label>
+                                <input type="date" class="form-control" id="filtroFechaInicio">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="filtroFechaFin" class="form-label">Fecha Fin</label>
+                                <input type="date" class="form-control" id="filtroFechaFin">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">&nbsp;</label>
+                                <div>
+                                    <button class="btn btn-primary" onclick="aplicarFiltros()">
+                                        <i class="fas fa-search"></i> Buscar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla de ventas -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5><i class="fas fa-list"></i> Lista de Ventas</h5>
+                        <div>
+                            <button class="btn btn-success" onclick="crearNuevaVenta()">
+                                <i class="fas fa-plus"></i> Nueva Venta
+                            </button>
+                            <button class="btn btn-info" onclick="cargarVentas()">
+                                <i class="fas fa-refresh"></i> Actualizar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="tablaVentas">
+                                <thead>
+                                    <tr>
+                                        <th>N° Venta</th>
+                                        <th>Cliente</th>
+                                        <th>Fecha</th>
+                                        <th>Total</th>
+                                        <th>Estado</th>
+                                        <th>Método Pago</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Las ventas se cargarán dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estadísticas avanzadas -->
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-chart-pie"></i> Productos Más Vendidos</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="productosMasVendidos">
+                                    <p class="text-muted">Cargando productos más vendidos...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-chart-bar"></i> Estadísticas del Período</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="estadisticasPeriodo">
+                                    <p class="text-muted">Seleccione un período para ver estadísticas</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal para crear nueva venta -->
+    <div class="modal fade" id="modalNuevaVenta" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nueva Venta</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formNuevaVenta">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="clienteNombre" class="form-label">Nombre del Cliente *</label>
+                                    <input type="text" class="form-control" id="clienteNombre" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="clienteTelefono" class="form-label">Teléfono</label>
+                                    <input type="text" class="form-control" id="clienteTelefono">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="clienteEmail" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="clienteEmail">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="metodoPago" class="form-label">Método de Pago</label>
+                                    <select class="form-select" id="metodoPago">
+                                        <option value="EFECTIVO">Efectivo</option>
+                                        <option value="TRANSFERENCIA">Transferencia</option>
+                                        <option value="YAPE">Yape</option>
+                                        <option value="PLIN">Plin</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="direccionEntrega" class="form-label">Dirección de Entrega</label>
+                            <textarea class="form-control" id="direccionEntrega" rows="2"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="observaciones" class="form-label">Observaciones</label>
+                            <textarea class="form-control" id="observaciones" rows="2"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="costoEnvio" class="form-label">Costo de Envío</label>
+                            <input type="number" class="form-control" id="costoEnvio" step="0.01" min="0" value="0">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="guardarNuevaVenta()">Guardar Venta</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="/js/ventas-api.js"></script>
+    <script>
+        // Inicializar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            cargarVentas();
+            cargarProductosMasVendidos();
+        });
+
+        // Cargar ventas con filtros
+        async function cargarVentas() {
+            const filtros = {
+                estado: document.getElementById('filtroEstado').value,
+                cliente: document.getElementById('filtroCliente').value,
+                fechaInicio: document.getElementById('filtroFechaInicio').value,
+                fechaFin: document.getElementById('filtroFechaFin').value,
+                page: 0,
+                size: 50
+            };
+
+            try {
+                const ventas = await ventasAPI.listarVentas(filtros);
+                actualizarTablaVentas(ventas.content);
+            } catch (error) {
+                console.error('Error al cargar ventas:', error);
+                alert('Error al cargar las ventas');
+            }
+        }
+
+        // Aplicar filtros
+        function aplicarFiltros() {
+            cargarVentas();
+        }
+
+        // Cargar productos más vendidos
+        async function cargarProductosMasVendidos() {
+            try {
+                const productos = await ventasAPI.obtenerProductosMasVendidos(null, null, 5);
+                mostrarProductosMasVendidos(productos.data);
+            } catch (error) {
+                console.error('Error al cargar productos más vendidos:', error);
+            }
+        }
+
+        // Mostrar productos más vendidos
+        function mostrarProductosMasVendidos(productos) {
+            const container = document.getElementById('productosMasVendidos');
+            if (!productos || productos.length === 0) {
+                container.innerHTML = '<p class="text-muted">No hay datos disponibles</p>';
+                return;
+            }
+
+            let html = '<div class="list-group">';
+            productos.forEach((producto, index) => {
+                html += `
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">${producto.nombreProducto}</h6>
+                            <small class="text-muted">${producto.totalVendido} unidades vendidas</small>
+                        </div>
+                        <span class="badge bg-primary rounded-pill">$${producto.totalIngresos}</span>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // Crear nueva venta
+        function crearNuevaVenta() {
+            const modal = new bootstrap.Modal(document.getElementById('modalNuevaVenta'));
+            modal.show();
+        }
+
+        // Guardar nueva venta
+        async function guardarNuevaVenta() {
+            const ventaData = {
+                clienteNombre: document.getElementById('clienteNombre').value,
+                clienteTelefono: document.getElementById('clienteTelefono').value,
+                clienteEmail: document.getElementById('clienteEmail').value,
+                direccionEntrega: document.getElementById('direccionEntrega').value,
+                metodoPago: document.getElementById('metodoPago').value,
+                observaciones: document.getElementById('observaciones').value,
+                costoEnvio: parseFloat(document.getElementById('costoEnvio').value) || 0,
+                detalles: [] // Aquí se agregarían los productos
+            };
+
+            try {
+                const resultado = await ventasAPI.crearVenta(ventaData);
+                if (resultado.success) {
+                    alert('Venta creada exitosamente');
+                    bootstrap.Modal.getInstance(document.getElementById('modalNuevaVenta')).hide();
+                    cargarVentas();
+                } else {
+                    alert('Error al crear la venta: ' + resultado.message);
+                }
+            } catch (error) {
+                console.error('Error al crear venta:', error);
+                alert('Error al crear la venta');
+            }
+        }
+    </script>
+</body>
+</html>

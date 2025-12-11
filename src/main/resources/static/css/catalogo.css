@@ -1,0 +1,402 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f2f5;
+    margin: 0;
+    padding: 0;
+}
+
+/* Estilos de la barra de navegación (ejemplo) */
+.navbar {
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 1rem 2rem;
+}
+
+.container-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Estilos de la sección principal del catálogo */
+.catalogo-main {
+    padding: 2rem 1rem;
+}
+
+.catalogo-container {
+    display: flex;
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Estilos de la barra lateral de filtros */
+.sidebar-filtros {
+    flex-basis: 250px;
+    background-color: #fff;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    height: fit-content;
+}
+
+.filtro-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.filtro-text {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #555;
+}
+
+.filtro-apartado {
+    margin-bottom: 2rem;
+}
+
+.filtro-apartado h3 {
+    font-size: 1rem;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 1rem;
+}
+
+.lista-categorias {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.lista-categorias li a {
+    text-decoration: none;
+    color: #777;
+    display: block;
+    padding: 0.5rem 0;
+    transition: color 0.2s ease;
+}
+
+.lista-categorias li a:hover {
+    color: #007bff;
+}
+
+.lista-categorias li a.activa {
+    color: #007bff;
+    font-weight: bold;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+    padding: 0.5rem 0.75rem !important;
+}
+
+.lista-sabores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.tag-sabor {
+    background-color: #f0f0f0;
+    color: #555;
+    padding: 0.5rem 0.75rem;
+    border-radius: 5px;
+    font-size: 0.9rem;
+}
+
+/* Estilos de la cuadrícula de productos */
+.productos-grid {
+    flex-grow: 1;
+}
+
+.productos-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.header-items i {
+    font-size: 1.2rem;
+    margin-right: 1rem;
+    cursor: pointer;
+    color: #ccc;
+}
+
+.header-items i.activo {
+    color: #333;
+}
+
+.ordenar-por {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Estilos de las tarjetas de producto */
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.producto-card {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    overflow: hidden;
+    position: relative;
+    text-align: center;
+}
+
+.producto-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.icono-favorito {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    color: #fff;
+    font-size: 1.5rem;
+    background-color: rgba(0, 0, 0, 0.4);
+    border-radius: 50%;
+    padding: 0.5rem;
+    cursor: pointer;
+}
+
+.producto-card h4 {
+    font-size: 1.2rem;
+    color: #333;
+    margin: 1rem 0 0.5rem;
+}
+
+.precio {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #007bff;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+  .footer-section {
+      margin-top: 5rem;
+  }
+  .footer-section .nav-link{
+    color: #ff9c9c;
+}
+  .footer-link,
+  .footer-link:hover,
+  .footer-link:focus {
+      color: rgba(255, 255, 255, .7);
+      transition: color .3s ease;
+  }
+
+  .footer-link:hover,
+  .footer-link:focus {
+      color: #fff;
+  }
+
+  .footer-logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+  }
+
+/* Estilos para el modal de producto */
+.modal-content {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.modal-header {
+    border-bottom: 1px solid #FFCCCC;
+    background: linear-gradient(135deg, #FFD6D6 0%, #FFCCCC 100%);
+    color: #8A6D3B;
+    border-radius: 15px 15px 0 0;
+}
+
+.modal-body {
+    padding: 2rem;
+}
+
+#modalProductoImagen {
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.btn-check:checked + .btn-outline-primary {
+    background-color: #007bff;
+    border-color: #007bff;
+    color: white;
+}
+
+.btn-outline-primary:hover {
+    background-color: #007bff;
+    border-color: #007bff;
+    color: white;
+}
+
+/* Estilos para el toast */
+.toast {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.toast-header.bg-success {
+    background-color: #28a745 !important;
+    border-radius: 10px 10px 0 0;
+}
+
+.toast-body {
+    background-color: white;
+    color: #333;
+    border-radius: 0 0 10px 10px;
+}
+
+/* Animación para el modal */
+.modal.fade .modal-dialog {
+    transition: transform 0.3s ease-out;
+    transform: translate(0, -50px);
+}
+
+.modal.show .modal-dialog {
+    transform: none;
+}
+
+/* Estilos para las tarjetas de producto con cursor pointer */
+.producto-card {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.producto-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+/* Media queries para responsividad */
+@media (max-width: 768px) {
+    .catalogo-container {
+        flex-direction: column;
+    }
+
+    .sidebar-filtros {
+        width: 100%;
+    }
+    
+    .modal-dialog {
+        margin: 1rem;
+    }
+    
+    .modal-body {
+        padding: 1rem;
+    }
+    
+    #modalProductoImagen {
+        height: 200px;
+        margin-bottom: 1rem;
+    }
+}
+
+/* Estilos para el modal de producto */
+#modalDetalleProducto .modal-content {
+    border-radius: 15px;
+    border: none;
+}
+
+#modalDetalleProducto .modal-header {
+    background: linear-gradient(135deg, #FFD6D6 0%, #FFCCCC 100%);
+    color: #8A6D3B;
+    border-radius: 15px 15px 0 0;
+}
+
+#modalDetalleProducto .modal-header .btn-close {
+    filter: brightness(0) invert(1);
+}
+
+#modalDetalleProducto .btn-outline-primary {
+    border-width: 2px;
+    border-color: #FFCCCC;
+    color: #8A6D3B;
+    transition: all 0.3s ease;
+}
+
+#modalDetalleProducto .btn-outline-primary:hover {
+    background-color: #FFD6D6;
+    border-color: #FFCCCC;
+    color: #8A6D3B;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+#modalDetalleProducto .btn-check:checked + .btn-outline-primary {
+    background-color: #FFD6D6;
+    border-color: #FFCCCC;
+    color: #8A6D3B;
+    transform: scale(1.05);
+}
+
+#modalDetalleProducto .btn-outline-success {
+    border-width: 2px;
+}
+
+#modalDetalleProducto .btn-check:checked + .btn-outline-success {
+    background-color: #10b981;
+    border-color: #10b981;
+}
+
+#modalDetalleProducto .opciones-grupo {
+    transition: all 0.3s ease;
+}
+
+#modalDetalleProducto .alert-info {
+    background-color: #e0f2fe;
+    border-color: #7dd3fc;
+    color: #0c4a6e;
+}
+
+#modalDetalleProducto .input-group .btn {
+    min-width: 40px;
+}
+
+#modalDetalleProducto .btn-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border: none;
+    transition: all 0.3s ease;
+}
+
+#modalDetalleProducto .btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+}
+
+/* Animación para el precio */
+#modalProductoPrecio {
+    transition: all 0.3s ease;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #modalDetalleProducto .modal-dialog {
+        margin: 0.5rem;
+    }
+    
+    #modalDetalleProducto .btn-group {
+        flex-direction: column;
+    }
+    
+    #modalDetalleProducto .btn-group .btn {
+        border-radius: 0.25rem !important;
+        margin-bottom: 0.5rem;
+    }
+}

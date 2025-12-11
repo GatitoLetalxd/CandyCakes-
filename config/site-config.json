@@ -1,0 +1,11 @@
+{
+  "logoPath" : "/images/site/logo-1761855141398.png",
+  "banners" : [ "/images/site/banner-1761850329742-1.jpg", "/images/site/banner-1761850329764-2.jpg", "/images/site/banner-1761850329792-3.jpg" ],
+  "social" : { },
+  "categoryOverrides" : {
+    "Alitas de pollo" : "/images/categories/overrides/Alitas_de_pollo.jpg",
+    "Tortas" : "/images/categories/overrides/Tortas.png"
+  },
+  "modoNavideno" : false,
+  "logoNavideno" : "/images/site/logo-navideno-1763674601359.png"
+}

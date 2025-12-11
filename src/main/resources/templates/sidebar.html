@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- 
+    Fragmento de Sidebar
+    - th:fragment="sidebar(activeUri)": Define un bloque reutilizable llamado "sidebar" que acepta un parámetro "activeUri".
+    - activeUri: Contendrá la URL de la página actual para resaltar el enlace correcto.
+-->
+<div th:fragment="sidebar(activeUri)">
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <nav id="sidebar" class="sidebar d-flex flex-column flex-shrink-0 p-3 bg-white">
+        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
+            <a th:href="@{/dashboard}" class="fs-5 text-dark text-decoration-none fw-bold d-flex align-items-center">
+                <img th:src="@{${site.logoPath}}"
+                     alt="Candy Cakes Logo"
+                     style="height: 50px; margin-right: 8px;">
+                <span>Candy Cakes Admin</span>
+            </a>
+            <button id="close-sidebar" class="btn btn-light d-md-none p-1 border-0">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-x-lg" viewBox="0 0 16 16"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></svg>
+            </button>
+        </div>
+        <!-- Menú dinámico: itera sobre las opciones guardadas en la sesión -->
+        <ul class="nav nav-pills flex-column mb-auto form-select-sm">
+            <li th:each="opcion : ${session.menuOpciones}">
+                <a th:href="@{${opcion.ruta == '/' ? '/dashboard' : opcion.ruta}}" 
+                   class="nav-link rounded-3"
+                   th:classappend="${opcion.ruta == activeUri || (opcion.ruta == '/' && activeUri == '/dashboard')} ? 'active text-white' : 'text-dark'">
+                    <i class="fas me-2" th:classappend="'fa-' + ${opcion.icono}" style="width: 20px;"></i>
+                    <span th:text="${opcion.nombre}" class="fw-medium"></span>
+                </a>
+            </li>
+        </ul>
+        <hr>
+        <hr>
+        <div class="dropdown">
+            <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fas fa-user-circle fa-lg me-2"></i>
+                <strong th:text="${session.usuarioLogueado.nombre}">Usuario</strong>
+            </a>
+            <ul class="dropdown-menu text-small shadow" aria-labelledby="dropdownUser">
+                <li>
+                    <a class="dropdown-item" th:href="@{/}">
+                        <i class="fas fa-arrow-left me-2"></i>Regresar a Candy Cakes
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+
+                <li><a class="dropdown-item" th:href="@{/logout}"><i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión</a></li>
+            </ul>
+        </div>
+    </nav>
+</div>
+    </nav>
+</div>
+
+
+</body>
+</html>
